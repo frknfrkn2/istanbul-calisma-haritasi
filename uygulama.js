@@ -151,8 +151,9 @@ function neden(x){
   if(r.tur==='marmaray')return`${ilk}Marmaray ile aktarmasız ${h[0].durak} durak, iniş ${h[0].nereye}, ${bit}.`;
   return`${ilk}${h.map(a=>a.t+' ('+a.nereye+')').join(', sonra ')}, ${bit}. ${r.aktarma} aktarma.`;
 }
+const renk=a=>a.k==='B1'?'var(--mar)':a.c,renkC=a=>a.k==='B1'?css('--mar'):a.c;
 const koyu=c=>{const n=parseInt(c.slice(1),16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)>150};
-const hat=a=>`<span class="hat" style="background:${a.c};color:${koyu(a.c)?'#13242e':'#fff'}">${E(a.t)}</span>`;
+const hat=a=>`<span class="hat" style="background:${renk(a)};color:${a.k==='B1'?'var(--kart)':koyu(a.c)?'#13242e':'#fff'}">${E(a.t)}</span>`;
 const ozet=r=>{const p=[];r.adim.forEach(a=>{if(a.y==='hat')p.push(`<span class="par">${hat(a)} ${a.k==='V'?E(a.nereye.replace(' İskele','')):a.durak+' durak'}</span>`);else if(a.dk>=1.5)p.push(`<span class="par">${ik(a.y==='otobus'?'otobus':'yuru')}${yuvar(a.dk)} dk</span>`)});return`<div class="rota-s">${p.join('<span class="ok" aria-hidden="true">›</span>')}</div>`};
 const kor=y=>y.yak?y.ad.replace(/ \(.*?\)/,'')+', '+y.adr:y.la+','+y.lo;
 const gmap=(y,kon,ters)=>{const a=encodeURIComponent(kor(y)),b=D.bas.la.toFixed(5)+','+D.bas.lo.toFixed(5),yy=x=>'&travelmode='+(x?'walking':'transit');const r=D.no.get(y.id);const yu=!kon&&r&&r.r.tur==='yuru';
@@ -173,7 +174,7 @@ function svgHarita(x,W,H){
   s+=`<path fill="none" stroke="var(--ray)" stroke-opacity=".6" stroke-width="2" d="${AG.hat.filter(h=>h.k!=='V').map(h=>h.s.map(i=>AG.st[i])).filter(l=>l.some(p=>ic(p[1],p[2]))).map(l=>yol(l.map(p=>[p[1],p[2]]))).join('')}"/>`;
   let onc=[D.bas.la,D.bas.lo];const et=[];
   x.r.adim.forEach(a=>{
-    if(a.y==='hat'){s+=`<path fill="none" stroke="var(--kara)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" d="${yol(a.yol)}"/><path fill="none" stroke="${a.c}" stroke-width="5.500" stroke-linejoin="round" stroke-linecap="round" d="${yol(a.yol)}"/>`;
+    if(a.y==='hat'){s+=`<path fill="none" stroke="var(--kara)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" d="${yol(a.yol)}"/><path fill="none" stroke="${renk(a)}" stroke-width="5.500" stroke-linejoin="round" stroke-linecap="round" d="${yol(a.yol)}"/>`;
       a.yol.forEach(p=>{const q=pr(p[0],p[1]);s+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1.800" fill="#fff"/>`});onc=a.yol[a.yol.length-1];et.push([onc,a.nereye])}
     else{const p=a.son?[x.y.la,x.y.lo]:[a.la,a.lo];s+=`<path fill="none" stroke="var(--rota)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${a.y==='yuru'||a.y==='gec'?'.1 8':'10 7'}" d="${yol([onc,p])}"/>`;onc=p}});
   const yz=(p,t,alt)=>{const q=pr(p[0],p[1]),sag=q[0]>W/2;return`<text x="${(q[0]+(sag?-11:11)).toFixed(1)}" y="${(q[1]+(alt?20:-9)).toFixed(1)}" text-anchor="${sag?'end':'start'}" font-size="13" font-weight="700" fill="var(--murekkep)" stroke="var(--kara)" stroke-width="3.500" paint-order="stroke" stroke-linejoin="round">${E(t)}</text>`};
@@ -223,11 +224,11 @@ function canliH(){
   let s='';
   if(c.hava)s+=`<p><b>Hava:</b> ${Math.round(c.hava.temperature_2m)}°, ${havaAd(c.hava.weather_code)}${c.hava.precipitation>0?'. Yağış var, az yürünen yer seçmek iyi olur':''}</p>`;
   if(c.metro){const x=D.hepsi.length&&oneri().x,kul=x?x.r.adim.filter(a=>a.y==='hat').map(a=>a.k):[];
-    s+=c.metro.length?`<p><b>Metro İstanbul duyuruları:</b> ${c.metro.map(m=>E(m.LineName)).join(', ')} hattında değişiklik var.${c.metro.some(m=>kul.includes(m.LineName))?' Önerilen yol bu hattı kullanıyor.':''}</p><details style="padding:0;margin:0;background:none"><summary style="min-height:44px">Duyuruları oku</summary>${c.metro.map(m=>`<p style="margin-bottom:8px"><b>${E(m.LineName)}:</b> ${E(m.Description)}</p>`).join('')}</details>`:'<p><b>Metro İstanbul:</b> bildirilen aksama yok.</p>'}
+    s+=c.metro.length?`<p><b>Metro İstanbul duyuruları:</b> ${c.metro.map(m=>E(m.LineName)).join(', ')} için duyuru var.${c.metro.some(m=>kul.includes(m.LineName))?' Önerilen yol bu hattı kullanıyor.':''}</p><details style="padding:0;margin:0;background:none"><summary style="min-height:44px">Duyuruları oku</summary>${c.metro.map(m=>`<p style="margin-bottom:8px"><b>${E(m.LineName)}:</b> ${E(m.Description)}</p>`).join('')}</details>`:'<p><b>Metro İstanbul:</b> bildirilen aksama yok.</p>'}
   if(!s)return`<div class="canli"><p>Canlı hava ve metro bilgisi şu an alınamadı.</p></div>`;
   return`<div class="canli">${s}<p class="kucuk">Canlı, son kontrol ${c.saat}. Marmaray için canlı kaynak yok, sefer saatini Yol tarifi düğmesi gösterir.</p></div>`;
 }
-const havaAd=k=>k===0?'açık':k<=2?'az bulutlu':k===3?'kapalı':k<=48?'sisli':k<=57?'çiseliyor':k<=67?'yağmurlu':k<=77?'karlı':k<=82?'sağanak':k<=86?'kar sağanağı':'gök gürültülü';
+const havaAd=k=>k===0?'açık':k<=2?'az bulutlu':k===3?'bulutlu':k<=48?'sisli':k<=57?'çiseliyor':k<=67?'yağmurlu':k<=77?'karlı':k<=82?'sağanak':k<=86?'kar sağanağı':'gök gürültülü';
 
 /* ---------- LİSTE ---------- */
 const norm=s=>s.toLocaleLowerCase('tr').replace(/[âáà]/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c');
@@ -276,7 +277,7 @@ function boyut(){H.y.eachLayer(l=>l.setRadius(buy()))}
 function pinler(){
   H.y.clearLayers();const t=an(),l=suzulu();H.l=l;
   const rk={acik:css('--acik'),kapali:css('--kapali'),belirsiz:css('--belirsiz')},bos=css('--kart');
-  [...l].reverse().forEach(x=>{const d=durum(x.y,t,x.r.dk).k;L.circleMarker([x.y.la,x.y.lo],{radius:buy(),color:d==='belirsiz'?rk[d]:bos,weight:2,fillColor:d==='belirsiz'?bos:rk[d],fillOpacity:1,bubblingMouseEvents:false}).on('click',()=>{D.sec=x.y.id;haritaSec(true)}).addTo(H.y)});
+  const on={kapali:0,belirsiz:1,acik:2};l.map(x=>[x,durum(x.y,t,x.r.dk).k]).sort((a,b)=>on[a[1]]-on[b[1]]||b[0].skor-a[0].skor).forEach(([x,d])=>{L.circleMarker([x.y.la,x.y.lo],{radius:buy(),color:d==='belirsiz'?rk[d]:bos,weight:2,fillColor:d==='belirsiz'?bos:rk[d],fillOpacity:1,bubblingMouseEvents:false}).on('click',()=>{D.sec=x.y.id;haritaSec(true)}).addTo(H.y)});
   const o=oneri().x;H.p.clearLayers();
   L.circleMarker([D.bas.la,D.bas.lo],{radius:9,color:bos,weight:3,fillColor:css('--murekkep'),fillOpacity:1,interactive:false}).addTo(H.p).bindTooltip(E(D.bas.tur==='konum'?'Konumun':D.bas.ad),{permanent:true,direction:'top',className:'et',offset:[0,-8]});
   if(o){L.marker([o.y.la,o.y.lo],{icon:L.divIcon({className:'',iconSize:[34,42],iconAnchor:[17,42],html:`<svg width="34" height="42" viewBox="-13 -32 26 33"><path d="M0 0C-2-7-11-11-11-19a11 11 0 1 1 22 0C11-11 2-7 0 0z" fill="var(--rota)" stroke="var(--kart)" stroke-width="2"/><circle cy="-19" r="4" fill="var(--kart)"/></svg>`}),title:'Önerilen: '+o.y.ad,alt:'Önerilen: '+o.y.ad}).on('click',()=>{D.sec=o.y.id;haritaSec(true)}).addTo(H.p)}
@@ -290,7 +291,7 @@ function etiket(){
 function haritaSec(kay){
   H.yol.clearLayers();const x=D.sec&&D.no.get(D.sec),el=$('#h-alt');if(!x){el.innerHTML='';return}
   let onc=[D.bas.la,D.bas.lo];const hep=[onc];
-  x.r.adim.forEach(a=>{if(a.y==='hat'){L.polyline(a.yol,{color:'#fff',weight:10,opacity:.9,interactive:false}).addTo(H.yol);L.polyline(a.yol,{color:a.c,weight:6,interactive:false}).addTo(H.yol);hep.push(...a.yol);onc=a.yol[a.yol.length-1]}else{const p=a.son?[x.y.la,x.y.lo]:[a.la,a.lo];L.polyline([onc,p],{color:css('--rota'),weight:5,dashArray:a.y==='otobus'?'12 8':'1 9',lineCap:'round',interactive:false}).addTo(H.yol);hep.push(p);onc=p}});
+  x.r.adim.forEach(a=>{if(a.y==='hat'){L.polyline(a.yol,{color:css('--kart'),weight:11,opacity:.9,interactive:false}).addTo(H.yol);L.polyline(a.yol,{color:renkC(a),weight:6,interactive:false}).addTo(H.yol);hep.push(...a.yol);onc=a.yol[a.yol.length-1]}else{const p=a.son?[x.y.la,x.y.lo]:[a.la,a.lo];L.polyline([onc,p],{color:css('--rota'),weight:5,dashArray:a.y==='otobus'?'12 8':'1 9',lineCap:'round',interactive:false}).addTo(H.yol);hep.push(p);onc=p}});
   L.circleMarker([x.y.la,x.y.lo],{radius:12,color:css('--rota'),weight:4,fill:false,interactive:false}).addTo(H.yol);
   const t=an();
   el.innerHTML=`<div class="kart"><div class="bas"><div><button class="ad" data-a="ac" data-id="${E(x.y.id)}">${E(x.y.ad)}</button><p class="kucuk">${E(x.y.ilce)}</p></div>${dkk(x)}</div><div>${pil(durum(x.y,t,x.r.dk))}</div>${ozet(x.r)}<div class="dugler">${baglan(gmap(x.y),'Yol tarifi','ana')}<button class="dug yan" data-a="ac" data-id="${E(x.y.id)}">Ayrıntılar</button><button class="yil" data-a="seckapat" aria-label="Kapat">${ik('kapat')}</button></div></div>`;
@@ -323,13 +324,13 @@ addEventListener('popstate',()=>{gec=false;kapat(true)});
 function adimH(x){
   const y=x.y,c=[];const li=(cls,rk,ic,b,p)=>c.push(`<li class="adim ${cls}" style="${rk?'--rk:'+rk:''}"><span class="nk">${ic?ik(ic):''}</span><b>${b}</b>${p?`<p class="kucuk">${p}</p>`:''}</li>`);
   const A=x.r.adim,il=A[0];
-  li(il.y==='hat'||il.dk<1.5&&!il.son?'':'yy',il.dk<1.5&&A[1]?A[1].c:null,null,'Başla: '+E(D.bas.tur==='konum'?'bulunduğun yer':D.bas.ad),'');
+  if(il.son||il.dk>=1.5)li('yy',null,null,'Başla: '+E(D.bas.tur==='konum'?'bulunduğun yer':D.bas.ad),'');
   A.forEach((a,i)=>{const s=A[i+1];
-    if(a.y==='yuru'&&!a.son){if(a.dk>=1.5)li('',s&&s.c,'yuru',`Yürü: ${E(a.kime)} istasyonu`,`${yuvar(a.dk)} dk, yaklaşık ${met(a.m)}`)}
-    else if(a.y==='otobus'&&!a.son)li('',s&&s.c,'otobus',`Otobüs: ${E(a.kime)} yönü`,`${yuvar(a.dk)} dk, yaklaşık ${met(a.m)}. Hat için canlı tarife bak.`);
-    else if(a.y==='gec')li('',s&&s.c,'yuru',`Aktarma: ${E(a.kime)}`,`Yürüyerek ${yuvar(a.dk)} dk`);
+    if(a.y==='yuru'&&!a.son){if(a.dk>=1.5)li('',s&&s.y==='hat'?renk(s):null,'yuru',`Yürü: ${E(a.kime)} istasyonu`,`${yuvar(a.dk)} dk, yaklaşık ${met(a.m)}`)}
+    else if(a.y==='otobus'&&!a.son)li('',s&&s.y==='hat'?renk(s):null,'otobus',`Otobüs: ${E(a.kime)} yönü`,`${yuvar(a.dk)} dk, yaklaşık ${met(a.m)}. Hat için canlı tarife bak.`);
+    else if(a.y==='gec')li('',s&&s.y==='hat'?renk(s):null,'yuru',`Aktarma: ${E(a.kime)}`,`Yürüyerek ${yuvar(a.dk)} dk`);
     else if(a.y==='hat'){const son=s&&s.y!=='hat';
-      li('',a.c,null,`Bin: ${hat(a)} ${E(a.nereden)}`,`${a.yon?E(a.yon)+'. ':''}${a.k==='V'?'':a.durak+' durak, '}yaklaşık ${yuvar(a.dk)} dk${a.bekle?' (bekleme dahil)':''}`);
+      li('',renk(a),null,`Bin: ${hat(a)} ${E(a.nereden)}`,`${a.yon?E(a.yon)+'. ':''}${a.k==='V'?'':a.durak+' durak, '}yaklaşık ${yuvar(a.dk)} dk${a.bekle?' (bekleme dahil)':''}`);
       li(son&&s.y!=='hat'?'yy':'',null,null,`İn: ${E(a.nereye)}`,'')}
     else if(a.son)li('','var(--rota)',a.y==='otobus'?'otobus':'yuru',E(y.ad),a.y==='otobus'?`Otobüs ya da dolmuşla ${yuvar(a.dk)} dk, yaklaşık ${met(a.m)}. Hat için canlı tarife bak.`:`Yürüyerek ${yuvar(a.dk)} dk, yaklaşık ${met(a.m)}`)});
   return`<ol>${c.join('')}</ol>`;
@@ -343,7 +344,7 @@ function ayrinti(id){
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="display:grid;gap:6px;justify-items:start">${pil(d)}${v&&v.kalan<4320&&d.k==='acik'?`<span class="kucuk">Varınca kapanışa ${sure(v.kalan)} kalır</span>`:''}</div><div style="display:flex;gap:12px;align-items:center">${dkk(x)}${yildiz(y)}</div></div>
   ${tt?`<p class="uyari">${E(tt)}: tatilde saatler değişebilir. Gitmeden arayın.</p>`:''}${y.d==='belirsiz'?'<p class="uyari">Açık olduğu resmî kaynaktan doğrulanamadı. Gitmeden arayın.</p>':''}${y.yak?'<p class="kucuk">Haritadaki nokta yaklaşıktır. Yol tarifi düğmesi adresi yazıyla açar.</p>':''}
   <div class="harita-kut">${svgHarita(x,400,190)}</div>
-  <section><h2>Nasıl gidilir?</h2>${adimH(x)}<p class="kucuk">Toplam yaklaşık ${x.r.dk} dk, tahmin. ${x.r.aktarma?x.r.aktarma+' aktarma':'Aktarma yok'}, ${yuvar(x.r.yuruyus)} dk yürüyüş. Kuş uçuşu ${x.r.km.toFixed(1).replace('.',',')} km. Sıralamada ${x.r.dk} dk süreye ${ek} puan eklendi.</p>${y.ul?`<p style="margin-top:8px"><b>Yerin kendi ulaşım notu:</b> ${E(y.ul)}</p>`:''}
+  <section><h2>Nasıl gidilir?</h2>${adimH(x)}<p class="kucuk">Toplam yaklaşık ${x.r.dk} dk, tahmin. ${x.r.aktarma?x.r.aktarma+' aktarma':'Aktarma yok'}, ${yuvar(x.r.yuruyus)} dk yürüyüş. Kuş uçuşu ${x.r.km.toFixed(1).replace('.',',')} km. ${ek>0?`Sıralamada ${x.r.dk} dakikalık süreye ${ek} puan eklendi.`:'Sıralamada ek puan yok.'}</p>${y.ul?`<p style="margin-top:8px"><b>Yerin kendi ulaşım notu:</b> ${E(y.ul)}</p>`:''}
   <div class="dgrup" style="margin-top:12px">${baglan(gmap(y,true),'Bulunduğum yerden','yan')}${baglan(gmap(y,false,true),'Dönüş yolu','yan')}${x.r.tur==='yuru'?baglan(`https://maps.apple.com/?saddr=${D.bas.la},${D.bas.lo}&daddr=${y.la},${y.lo}&dirflg=w`,'Apple Haritalar','yan'):''}<button class="dug yan" data-a="haritada" data-id="${E(y.id)}">Haritada göster</button></div></section>
   <section><h2>Çalışma saatleri</h2>${y.s?`<ul class="gunler">${GUN.map((g,i)=>`<li class="${i===w?'bugun':''}"><span>${g}${i===w?', bugün':''}</span><span>${saatB(y,i)}</span></li>`).join('')}</ul>`:'<p>Doğrulanmış bir saat bulunamadı. Gitmeden arayın.</p>'}${y.sn?`<p class="kucuk" style="margin-top:8px">${E(y.sn)}</p>`:''}${y.gy?`<p class="kucuk" style="margin-top:8px">${kap(y.gy[0]===0?0:y.gy[0])} ile ${sa(y.gy[1])} arasında yeni giriş alınmıyor.</p>`:''}</section>
   <section><h2>Giriş ve olanaklar</h2><dl class="bilgi"><dt>Ücret</dt><dd>${y.u===true?'Ücretsiz':'Doğrulanmadı'}</dd><dt>Giriş</dt><dd>${E(y.gir||'Doğrulanmadı')}</dd><dt>Yer ayırma</dt><dd>${y.rez===true?'Rezervasyon gerekiyor':y.rez===false?'Gerekmiyor':'Doğrulanmadı'}</dd><dt>Olanaklar</dt><dd>${ol.length?ol.map(E).join(', '):'Doğrulanmadı'}</dd>${y.kap?`<dt>Kapasite</dt><dd>${y.kap} kişi</dd>`:''}</dl>${y.nt?`<p style="margin-top:10px">${E(y.nt)}</p>`:''}</section>

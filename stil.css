@@ -750,13 +750,14 @@ select{min-height:48px;border-radius:12px;border:1.5px solid var(--cizgi);backgr
 .leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;font-size:20px!important;background:var(--kart)!important;color:var(--murekkep)!important;border-color:var(--cizgi)!important}
 .et{background:none!important;border:0!important;box-shadow:none!important;font-weight:700;color:var(--murekkep);text-shadow:0 0 3px var(--kara),0 0 3px var(--kara),0 0 3px var(--kara);padding:0!important;white-space:nowrap}
 .et::before{display:none!important}.et-i{color:var(--konturu);font-size:12px;letter-spacing:.02em;font-weight:600}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}}
-:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.45) brightness(.9) contrast(.85)}}
+:root[data-theme=dark] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.45) brightness(.9) contrast(.85)}
 .levha{position:fixed;inset:0;z-index:1000;background:var(--zemin);display:grid;grid-template-rows:auto minmax(0,1fr)}
 .levha-ust{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:var(--deniz);border-bottom:1px solid var(--cizgi)}
 .levha-ust button{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;flex:none}
 .levha-ust p{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.levha-ic{overflow-y:auto;overscroll-behavior:contain;padding:16px 16px calc(env(safe-area-inset-bottom) + 96px);display:grid;gap:16px;align-content:start}
+.levha-ic{overflow-y:auto;overscroll-behavior:contain;padding:16px 16px calc(env(safe-area-inset-bottom) + 96px);display:grid;gap:16px;align-content:start;grid-auto-rows:max-content}
+.levha-ic:focus{outline:none}
 .levha-ic h1{font-size:26px;font-weight:800;line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
 .levha-ic h2{margin:6px 0 8px;font-size:19px}
 .levha .sabit{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);background:var(--kart);border-top:1px solid var(--cizgi)}
