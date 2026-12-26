@@ -1,16 +1,31 @@
 // Rota hesabı: Erenköy Marmaray (ya da seçilen nokta) ile her yer arasında tahmini kapıdan kapıya süre.
 const ROTA=(()=>{
   const km=(a,b,c,d)=>{const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+  // Karada gerçekten yürünebilen ya da otobüsle gidilebilen uzaklık: Boğaz geçilmez, Haliç köprülerden geçilir.
+  const HALIC=[[41.0235,28.9880],[41.0208,28.9790],[41.0202,28.9735],[41.0235,28.9655],[41.0290,28.9560],[41.0345,28.9500],[41.0405,28.9440],[41.0465,28.9400],[41.0530,28.9420],[41.0575,28.9460]],KOPRU=[[41.0200,28.9733],[41.0229,28.9666],[41.0245,28.9650],[41.0430,28.9430]];
+  const yon=(a,b,c)=>(b[1]-a[1])*(c[0]-a[0])-(b[0]-a[0])*(c[1]-a[1]);
+  const kes=(a,b,c,d)=>yon(a,b,c)*yon(a,b,d)<0&&yon(c,d,a)*yon(c,d,b)<0;
+  function kara(a,b,c,d,t1,t2){
+    if(t1!==t2)return Infinity;const u=km(a,b,c,d);
+    if(Math.max(a,c)<41.015||Math.min(a,c)>41.065||Math.max(b,d)<28.925||Math.min(b,d)>28.99)return u;
+    let k=0;for(let i=1;i<HALIC.length;i++)if(kes([a,b],[c,d],HALIC[i-1],HALIC[i]))k++;
+    return k%2?Math.min(...KOPRU.map(q=>km(a,b,q[0],q[1])+km(q[0],q[1],c,d))):u;
+  }
+  let parca=null;
+  function taraf(la,lo){
+    if(parca)for(let i=0;i<parca.length;i++){const h=parca[i][0];let ic=false;for(let p=0,q=h.length-1;p<h.length;q=p++){const[a,b]=h[p],[c,d]=h[q];if((a>la)!==(c>la)&&lo<(d-b)*(la-a)/(c-a)+b)ic=!ic}if(ic)return i}
+    let e=1e9,t=0;for(const s of ag.st){const d=km(la,lo,s[1],s[2]);if(d<e){e=d;t=s[3]}}return t;
+  }
   const YUR=1.3/4.6*60;               // dk/km: kuş uçuşu mesafe %30 uzatılır, 4,6 km/sa yürünür
   const BIN={B1:1.5,B2:1.5,T:.5,F:.5,V:3,'34':1.5,M:2};
   const erisim=k=>BIN[k]??BIN[k[0]]??1;
   const otobusDk=d=>{const y=d*1.35;return 8+Math.min(y,8)/16*60+Math.max(0,y-8)/32*60};   // 8 dk bekleme, yol payı %35, ilk 8 km 16 km/sa, sonrası 32 km/sa
   let ag=null,komsu=null;
-  function kur(a){
-    ag=a;const n=a.st.length;komsu=Array.from({length:n},()=>[]);
+  function kur(a,karalar){
+    ag=a;parca=karalar||null;const n=a.st.length;komsu=Array.from({length:n},()=>[]);
     for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
       const A=a.st[i],B=a.st[j];if(Math.abs(A[1]-B[1])>.007||Math.abs(A[2]-B[2])>.009)continue;
-      const d=km(A[1],A[2],B[1],B[2]);if(d<=.65){const m=Math.max(2,d*YUR);komsu[i].push([j,m,d]);komsu[j].push([i,m,d])}
+      const d=kara(A[1],A[2],B[1],B[2],A[3],B[3]);if(d<=.65){const m=Math.max(2,d*YUR);komsu[i].push([j,m,d]);komsu[j].push([i,m,d])}
     }
     a.dur=Array.from({length:n},()=>[]);
     a.hat.forEach((h,hi)=>h.s.forEach((s,p)=>a.dur[s].push([hi,p])));
@@ -22,8 +37,8 @@ const ROTA=(()=>{
     const C=new Float64Array(t).fill(1e9),D=new Float64Array(t).fill(1e9),onc=new Int32Array(t).fill(-1),tip=new Array(t).fill(null),bit=new Uint8Array(t);
     const q=[];const it=(v,c,d,o2,tp)=>{if(c<C[v]-1e-9){C[v]=c;D[v]=d;onc[v]=o2;tip[v]=tp;q.push([c,v]);let i=q.length-1;while(i){const p=(i-1)>>1;if(q[p][0]<=q[i][0])break;[q[p],q[i]]=[q[i],q[p]];i=p}}};
     const cek=()=>{const r=q[0],s=q.pop();if(q.length){q[0]=s;let i=0;for(;;){let l=2*i+1,m=i;if(l<q.length&&q[l][0]<q[m][0])m=l;if(l+1<q.length&&q[l+1][0]<q[m][0])m=l+1;if(m===i)break;[q[m],q[i]]=[q[i],q[m]];i=m}}return r};
-    let en=1e9,enS=-1;
-    ag.st.forEach((s,i)=>{const d=km(o.la,o.lo,s[1],s[2]);if(d<en){en=d;enS=i}
+    let en=1e9,enS=-1;const ot=taraf(o.la,o.lo);
+    ag.st.forEach((s,i)=>{const d=kara(o.la,o.lo,s[1],s[2],ot,s[3]);if(d<en){en=d;enS=i}
       if(d<=1.75)it(i,d*YUR,d*YUR,-1,{y:'yuru',d})});
     if(en>1.75)it(enS,otobusDk(en)+14,otobusDk(en),-1,{y:'otobus',d:en});
     while(q.length){
@@ -39,7 +54,7 @@ const ROTA=(()=>{
         it(H.s[p],c+1.5,d+1.5,v,{y:'in',h,p});
       }
     }
-    return {o,C,D,onc,tip,n};
+    return {o,ot,C,D,onc,tip,n};
   }
   function adimlar(R,s){
     const zin=[];for(let v=s;v>=0;v=R.onc[v])zin.push(v);zin.reverse();
@@ -56,24 +71,25 @@ const ROTA=(()=>{
     return A;
   }
   function yere(R,y){
-    const o=R.o,duz=km(o.la,o.lo,y.la,y.lo);let en=null;
+    const o=R.o,kus=km(o.la,o.lo,y.la,y.lo),duz=kara(o.la,o.lo,y.la,y.lo,R.ot,y.t);let en=null;
     const dene=(c,d,f)=>{if(!en||c<en.c)en={c,d,f}};
     if(duz<=3)dene(duz*YUR,duz*YUR,()=>[{y:'yuru',dk:duz*YUR,m:duz*1300,son:1}]);
     if(duz>1&&duz<=12){const d=otobusDk(duz)+3;dene(d+12,d,()=>[{y:'otobus',dk:d,m:duz*1350,son:1}])}
-    ag.st.forEach((s,i)=>{if(R.C[i]>=1e9)return;const tk=R.tip[i];const d=km(s[1],s[2],y.la,y.lo);
+    ag.st.forEach((s,i)=>{if(R.C[i]>=1e9)return;const tk=R.tip[i];const d=kara(s[1],s[2],y.la,y.lo,s[3],y.t);
       const ilk=!tk||tk.y==='yuru'||tk.y==='otobus';if(ilk)return;
       if(d<=1.75){const m=d*YUR;dene(R.C[i]+m-8+(m>15?(m-15)*.6:0),R.D[i]+m,()=>[...adimlar(R,i),{y:'yuru',dk:m,m:d*1300,son:1}])}
       if(d>1&&d<=16){const m=otobusDk(d);dene(R.C[i]+m-8+14,R.D[i]+m,()=>[...adimlar(R,i),{y:'otobus',dk:m,m:d*1350,son:1}])}});
-    if(!en){const d=otobusDk(duz)+10;en={c:d+60,d,f:()=>[{y:'otobus',dk:d,m:duz*1350,son:1}]}}
+    if(!en){let bi=-1,bd=1e9;if(duz<1e9){bd=duz}else ag.st.forEach((s,i)=>{const d=kara(s[1],s[2],y.la,y.lo,s[3],y.t);if(R.C[i]<1e9&&d<bd&&R.tip[i]&&R.tip[i].y!=='yuru'){bd=d;bi=i}});
+      const d=otobusDk(bd)+3;en=bi<0?{c:d+30,d,f:()=>[{y:'otobus',dk:d,m:bd*1350,son:1}]}:{c:R.C[bi]+d+30,d:R.D[bi]+d,f:()=>[...adimlar(R,bi),{y:'otobus',dk:d,m:bd*1350,son:1}]}}
     // aktarma yürüyüşlerini son yürüyüşle birleştir
     let A=en.f();for(let i=A.length-1;i>0;i--)if(A[i].y==='yuru'&&A[i-1].y==='gec'){A[i]={...A[i],dk:A[i].dk+A[i-1].dk,m:A[i].m+A[i-1].m};A.splice(i-1,1)}
     const hat=A.filter(a=>a.y==='hat'),oto=A.filter(a=>a.y==='otobus').length;
     const son=A[A.length-1],sonY=son.y==='yuru'?son.dk:0;
     const mar=hat.length===1&&hat[0].k==='B1'&&!oto;
-    return {dk:Math.max(1,Math.round(en.d)),puan:en.c,adim:A,km:duz,aktarma:Math.max(0,hat.length+oto-1),yuruyus:A.filter(a=>a.y==='yuru'||a.y==='gec').reduce((t,a)=>t+a.dk,0),
+    return {dk:Math.max(1,Math.round(en.d)),puan:en.c,adim:A,km:kus,aktarma:Math.max(0,hat.length+oto-1),yuruyus:A.filter(a=>a.y==='yuru'||a.y==='gec').reduce((t,a)=>t+a.dk,0),
       tur:!hat.length&&!oto?'yuru':mar?'marmaray':hat.some(h=>h.k==='B1')?'marmaray+':'diger',otobus:oto,kolay:(!hat.length&&!oto&&duz*YUR<=30)||(mar&&sonY<=15),sonY};
   }
-  return {kur,kaynaktan,yere,km,YUR};
+  return {taraf,kur,kaynaktan,yere,km,YUR};
 })();
 {
 'use strict';
@@ -418,6 +434,6 @@ let gn=genis();addEventListener('resize',()=>{if(genis()!==gn){gn=genis();if(gn&
 setInterval(()=>{if(!document.hidden&&D.s==='bugun'&&!$('#levha').innerHTML&&!D.zaman)bugun()},300000);
 window.UYG.kokTema=document.documentElement.dataset.theme;const tk=dep.al('tema','oto');if(tk!=='oto')tema(tk);
 if(genis()&&D.s==='harita')D.s='bugun';
-ROTA.kur(AG);hesapla();git('bugun');canliAl();veriAl();
+ROTA.kur(AG,ALT.kara);hesapla();git('bugun');canliAl();veriAl();
 if(PWA&&'serviceWorker'in navigator){const vardi=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(vardi&&!$('#levha').innerHTML&&!D.q)location.reload()});navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }

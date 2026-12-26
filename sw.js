@@ -1,4 +1,4 @@
-const AD='calisma-db455f3ecb',DOSYA=["./", "stil.css", "leaflet.js", "uygulama.js", "veri.json", "ag.json", "altlik.json", "manifest.webmanifest", "overpass-latin.woff2", "overpass-latin-ext.woff2", "apple-touch-icon.png", "ikon-192.png", "favicon.png"];
+const AD='calisma-e5c1fe75cd',DOSYA=["./", "stil.css", "leaflet.js", "uygulama.js", "veri.json", "ag.json", "altlik.json", "manifest.webmanifest", "overpass-latin.woff2", "overpass-latin-ext.woff2", "apple-touch-icon.png", "ikon-192.png", "favicon.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(AD).then(c=>c.addAll(DOSYA.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(a=>a.startsWith('calisma-')&&a!==AD&&a!=='calisma-karo').map(a=>caches.delete(a)))).then(()=>self.clients.claim())));
 const sureli=(p,ms)=>new Promise((o,r)=>{const t=setTimeout(()=>r(Error('sure')),ms);p.then(v=>{clearTimeout(t);o(v)},r)});
